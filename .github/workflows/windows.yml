@@ -57,9 +57,8 @@ jobs:
             windows-validation-sccache-
       - name: Build
         run: |
-          # Use the runner's preinstalled vcpkg (blanking VCPKG_ROOT made automate-vcpkg
-          # try to clone into an empty path and fail).
-          $env:VCPKG_ROOT=$env:VCPKG_INSTALLATION_ROOT
+          # Use the same build-local vcpkg path as a clean contributor build.
+          Remove-Item Env:VCPKG_ROOT -ErrorAction SilentlyContinue
           # Ninja (single-config) so the compiler launcher works; sccache caches MSVC objects.
           cmake -S . -B "build/x64" -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER_LAUNCHER=sccache -DCMAKE_CXX_COMPILER_LAUNCHER=sccache -DPython3_EXECUTABLE="$(python -c 'import sys; print(sys.executable)')"
           cmake --build ./build/x64 --parallel 10
