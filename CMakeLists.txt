@@ -422,13 +422,14 @@ set(ENABLE_EXP_AUTO_CONFIGURE_CONTROLLERS ON CACHE BOOL "")
 add_compile_definitions(EXCLUDE_MPQ_SUPPORT)
 
 if(CMAKE_SYSTEM_NAME STREQUAL "NintendoSwitch")
-    find_package(SDL3)
+    find_package(SDL2)
 endif()
 
 include_directories(
   ${CMAKE_CURRENT_SOURCE_DIR}
   ${CMAKE_CURRENT_SOURCE_DIR}/libultraship/include
   ${CMAKE_CURRENT_SOURCE_DIR}/libultraship/include/libultraship
+  ${SDL2_INCLUDE_DIRS}
   ${GLEW_INCLUDE_DIRS}
   ${dr_libs_SOURCE_DIR}
 )
@@ -618,10 +619,10 @@ endif()
 if (CMAKE_SYSTEM_NAME STREQUAL "Windows")
 	set(ADDITIONAL_LIBRARY_DEPENDENCIES)
 elseif(CMAKE_SYSTEM_NAME STREQUAL "NintendoSwitch")
-    find_package(SDL3)
+    find_package(SDL2)
     set(ADDITIONAL_LIBRARY_DEPENDENCIES
         -lglad
-        SDL3::SDL3
+        SDL2::SDL2
     )
 elseif(CMAKE_SYSTEM_NAME STREQUAL "CafeOS")
     set(ADDITIONAL_LIBRARY_DEPENDENCIES
