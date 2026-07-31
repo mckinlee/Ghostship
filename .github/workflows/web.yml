@@ -3,6 +3,7 @@ name: Web (GitHub Pages)
 on:
   push:
     branches: [ develop ]
+  pull_request:
   workflow_dispatch:
 
 permissions:
@@ -75,6 +76,7 @@ jobs:
           path: site
 
   deploy:
+    if: github.event_name != 'pull_request'
     needs: build
     runs-on: ubuntu-latest
     environment:

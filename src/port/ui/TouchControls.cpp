@@ -1,7 +1,11 @@
 #include "TouchControls.h"
 #include "port/ShipCompat.h"
 
+#if defined(__SWITCH__) || defined(__WIIU__)
 #include <SDL2/SDL.h>
+#else
+#include <SDL3/SDL.h>
+#endif
 #include <imgui.h>
 #include <libultraship/bridge/consolevariablebridge.h>
 #include <libultraship/libultra/controller.h>
@@ -420,6 +424,7 @@ std::vector<Finger> GatherFingers() {
     std::vector<Finger> fingers;
     const ImVec2 display = ImGui::GetIO().DisplaySize;
 
+#if defined(__SWITCH__) || defined(__WIIU__)
     for (int d = 0; d < SDL_GetNumTouchDevices(); d++) {
         const SDL_TouchID device = SDL_GetTouchDevice(d);
         if (device == 0) {
@@ -432,6 +437,27 @@ std::vector<Finger> GatherFingers() {
             }
         }
     }
+#else
+    int deviceCount = 0;
+    SDL_TouchID* devices = SDL_GetTouchDevices(&deviceCount);
+    for (int d = 0; d < deviceCount; d++) {
+        const SDL_TouchID device = devices[d];
+        if (device == 0) {
+            continue;
+        }
+        int fingerCount = 0;
+        SDL_Finger** deviceFingers = SDL_GetTouchFingers(device, &fingerCount);
+        for (int f = 0; f < fingerCount; f++) {
+            const SDL_Finger* finger = deviceFingers[f];
+            if (finger != nullptr) {
+                fingers.push_back(
+                    { ImVec2(finger->x * display.x, finger->y * display.y), static_cast<int64_t>(finger->id) });
+            }
+        }
+        SDL_free(deviceFingers);
+    }
+    SDL_free(devices);
+#endif
 
 #if !defined(PLATFORM_IOS) && !defined(__IOS__) && !defined(__ANDROID__)
     // Desktop testing: the mouse acts as a single finger while held down.
