@@ -1,6 +1,8 @@
 #include <libultraship.h>
 
+#if !defined(__SWITCH__) && !defined(__WIIU__)
 #include <SDL3/SDL_main.h>
+#endif
 #include <fast/interpreter.h>
 #include "Engine.h"
 #ifdef __EMSCRIPTEN__

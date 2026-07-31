@@ -31,7 +31,11 @@
 #include "port/console/DevConsole.h"
 #include <fast/Fast3dWindow.h>
 #include <fast/interpreter.h>
+#if defined(__SWITCH__) || defined(__WIIU__)
+#include <SDL2/SDL.h>
+#else
 #include <SDL3/SDL.h>
+#endif
 #include <filesystem>
 #include <fstream>
 
@@ -276,7 +280,11 @@ GameEngine::GameEngine() : dictionary(nullptr) {
                                                         &colorScheme };
 
             int buttonid;
+#if defined(__SWITCH__) || defined(__WIIU__)
+            if (SDL_ShowMessageBox(&messageboxdata, &buttonid) < 0) {
+#else
             if (!SDL_ShowMessageBox(&messageboxdata, &buttonid)) {
+#endif
                 return false;
             }
 
