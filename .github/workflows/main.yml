@@ -376,7 +376,6 @@ jobs:
             .ccache
       - name: Install dependencies
         run: |
-          git config --global --add safe.directory "$GITHUB_WORKSPACE"
           sudo apt-get update
           sudo apt-get install -y ninja-build ccache
           sudo apt-get remove -y cmake

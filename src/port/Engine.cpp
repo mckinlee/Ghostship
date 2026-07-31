@@ -31,11 +31,7 @@
 #include "port/console/DevConsole.h"
 #include <fast/Fast3dWindow.h>
 #include <fast/interpreter.h>
-#if defined(__SWITCH__)
-#include <SDL2/SDL.h>
-#else
 #include <SDL3/SDL.h>
-#endif
 #include <filesystem>
 #include <fstream>
 
@@ -280,12 +276,7 @@ GameEngine::GameEngine() : dictionary(nullptr) {
                                                         &colorScheme };
 
             int buttonid;
-#if SDL_MAJOR_VERSION >= 3
-            const bool messageBoxFailed = !SDL_ShowMessageBox(&messageboxdata, &buttonid);
-#else
-            const bool messageBoxFailed = SDL_ShowMessageBox(&messageboxdata, &buttonid) < 0;
-#endif
-            if (messageBoxFailed) {
+            if (!SDL_ShowMessageBox(&messageboxdata, &buttonid)) {
                 return false;
             }
 
