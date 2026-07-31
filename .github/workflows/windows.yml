@@ -92,6 +92,10 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: ghostship-windows
-          path: ./build/x64
+          path: |
+            ./build/x64/.tcc
+            ./build/x64/Ghostship.exe
+            ./build/x64/*.dll
+            ./build/x64/*.pdb
           include-hidden-files: true
           retention-days: 1
