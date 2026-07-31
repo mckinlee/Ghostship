@@ -1,9 +1,10 @@
 #include <libultraship.h>
 
+#include <SDL3/SDL_main.h>
 #include <fast/interpreter.h>
 #include "Engine.h"
 #ifdef __EMSCRIPTEN__
-#include <SDL2/SDL.h>
+#include <SDL3/SDL.h>
 #include "port/web/WebUtils.h"
 #endif
 
@@ -29,8 +30,8 @@ void push_frame() {
     thread5_iteration();
     GameEngine::EndAudioFrame();
 #ifdef __EMSCRIPTEN__
-    static uint32_t lastSync = 0;
-    const uint32_t now = SDL_GetTicks();
+    static uint64_t lastSync = 0;
+    const uint64_t now = SDL_GetTicks();
     if (now - lastSync > 5000) {
         lastSync = now;
         WebCache_Save();
@@ -49,11 +50,7 @@ static void GhostshipCrashTrace(int sig) {
 }
 #endif
 
-#ifdef _WIN32
-int SDL_main(int argc, char** argv) {
-#else
 int main(int argc, char* argv[]) {
-#endif
 #if defined(__APPLE__) && !defined(__IOS__)
     signal(SIGSEGV, GhostshipCrashTrace);
     signal(SIGBUS, GhostshipCrashTrace);

@@ -31,7 +31,7 @@
 #include "port/console/DevConsole.h"
 #include <fast/Fast3dWindow.h>
 #include <fast/interpreter.h>
-#include <SDL2/SDL.h>
+#include <SDL3/SDL.h>
 #include <filesystem>
 #include <fstream>
 
@@ -278,7 +278,7 @@ GameEngine::GameEngine() : dictionary(nullptr) {
                                                         &colorScheme };
 
             int buttonid;
-            if (SDL_ShowMessageBox(&messageboxdata, &buttonid) < 0) {
+            if (!SDL_ShowMessageBox(&messageboxdata, &buttonid)) {
                 return false;
             }
 
@@ -1940,4 +1940,3 @@ extern "C" void GameEngine_Free(void* ptr) {
         }
     }
 }
-

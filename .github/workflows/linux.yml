@@ -15,7 +15,7 @@ jobs:
       - name: Update machine
         run: sudo apt update
       - name: Install dependencies
-        run: sudo apt-get install gcc g++ git cmake ninja-build lsb-release libsdl2-dev libpng-dev libsdl2-net-dev libzip-dev zipcmp zipmerge ziptool nlohmann-json3-dev libtinyxml2-dev libspdlog-dev libboost-dev libopengl-dev libogg-dev libvorbis-dev libmbedtls-dev libvulkan-dev libshaderc-dev glslang-dev spirv-tools
+        run: sudo apt-get install gcc g++ git cmake ninja-build lsb-release libpng-dev libzip-dev zipcmp zipmerge ziptool nlohmann-json3-dev libtinyxml2-dev libspdlog-dev libboost-dev libopengl-dev libogg-dev libvorbis-dev libmbedtls-dev libvulkan-dev libshaderc-dev glslang-dev spirv-tools libx11-dev libxext-dev libxrandr-dev libxcursor-dev libxfixes-dev libxi-dev libxss-dev libxtst-dev libxkbcommon-dev
       - name: Install python dependencies
         run: pip3 install cryptography --break-system-packages
       - name: ccache
@@ -33,19 +33,18 @@ jobs:
             linux-validation-build-${{ github.ref }}
             linux-validation-build-
           path: |
-            SDL2-2.24.1
+            SDL3-3.4.12
             tinyxml2-10.0.0
       - name: Install latest SDL
         run: |
           export PATH="/usr/lib/ccache:/usr/local/opt/ccache/libexec:$PATH"
-          if [ ! -d "SDL2-2.24.1" ]; then
-            wget https://www.libsdl.org/release/SDL2-2.24.1.tar.gz
-            tar -xzf SDL2-2.24.1.tar.gz
+          if [ ! -d "SDL3-3.4.12" ]; then
+            wget https://github.com/libsdl-org/SDL/releases/download/release-3.4.12/SDL3-3.4.12.tar.gz
+            tar -xzf SDL3-3.4.12.tar.gz
           fi
-          cd SDL2-2.24.1
-          ./configure
-          make -j 10
-          sudo make install
+          cmake -S SDL3-3.4.12 -B SDL3-3.4.12/build -GNinja -DCMAKE_BUILD_TYPE=Release
+          cmake --build SDL3-3.4.12/build --parallel 10
+          sudo cmake --install SDL3-3.4.12/build --prefix /usr/local
       - name: Install latest tinyxml2
         run: |
           export PATH="/usr/lib/ccache:/usr/local/opt/ccache/libexec:$PATH"

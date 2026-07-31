@@ -81,7 +81,7 @@ include(cmake/automate-vcpkg.cmake)
 set(VCPKG_TRIPLET x64-windows-static)
 set(VCPKG_TARGET_TRIPLET x64-windows-static)
 vcpkg_bootstrap()
-vcpkg_install_packages(zlib bzip2 libzip libpng sdl2[vulkan] glew glfw3 nlohmann-json tinyxml2 spdlog mbedtls)
+vcpkg_install_packages(zlib bzip2 libzip libpng sdl3[vulkan] glew glfw3 nlohmann-json tinyxml2 spdlog mbedtls)
 
 add_compile_definitions(WIN32_LEAN_AND_MEAN NOMINMAX)
 set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
@@ -113,8 +113,8 @@ endif()
 
 if(EMSCRIPTEN)
     add_compile_definitions(USE_OPENGLES=1)
-    add_compile_options(-pthread -sUSE_SDL=2 -fexceptions)
-    add_link_options(-pthread -sUSE_SDL=2)
+    add_compile_options(-pthread -sUSE_SDL=3 -fexceptions)
+    add_link_options(-pthread -sUSE_SDL=3)
 endif()
 
 ################################################################################
@@ -336,7 +336,7 @@ endif()
 if(EMSCRIPTEN)
     set_target_properties(${PROJECT_NAME} PROPERTIES OUTPUT_NAME "ghostship" SUFFIX ".html")
     target_link_options(${PROJECT_NAME} PRIVATE
-        -sUSE_SDL=2
+        -sUSE_SDL=3
         -sUSE_WEBGL2=1
         -sMAX_WEBGL_VERSION=2
         -sMIN_WEBGL_VERSION=2
@@ -422,14 +422,13 @@ set(ENABLE_EXP_AUTO_CONFIGURE_CONTROLLERS ON CACHE BOOL "")
 add_compile_definitions(EXCLUDE_MPQ_SUPPORT)
 
 if(CMAKE_SYSTEM_NAME STREQUAL "NintendoSwitch")
-    find_package(SDL2)
+    find_package(SDL3)
 endif()
 
 include_directories(
   ${CMAKE_CURRENT_SOURCE_DIR}
   ${CMAKE_CURRENT_SOURCE_DIR}/libultraship/include
   ${CMAKE_CURRENT_SOURCE_DIR}/libultraship/include/libultraship
-  ${SDL2_INCLUDE_DIRS}
   ${GLEW_INCLUDE_DIRS}
   ${dr_libs_SOURCE_DIR}
 )
@@ -536,7 +535,11 @@ endif()
 FetchContent_Populate(cimgui)
 FetchContent_GetProperties(ImGui)
 file(MAKE_DIRECTORY "${CMAKE_BINARY_DIR}/_deps")
-file(CREATE_LINK "${imgui_SOURCE_DIR}" "${CMAKE_BINARY_DIR}/_deps/imgui" SYMBOLIC)
+if(WIN32)
+    file(COPY "${imgui_SOURCE_DIR}/" DESTINATION "${CMAKE_BINARY_DIR}/_deps/imgui")
+else()
+    file(CREATE_LINK "${imgui_SOURCE_DIR}" "${CMAKE_BINARY_DIR}/_deps/imgui" SYMBOLIC)
+endif()
 
 add_library(cimgui STATIC ${cimgui_SOURCE_DIR}/cimgui.cpp)
 
@@ -615,10 +618,10 @@ endif()
 if (CMAKE_SYSTEM_NAME STREQUAL "Windows")
 	set(ADDITIONAL_LIBRARY_DEPENDENCIES)
 elseif(CMAKE_SYSTEM_NAME STREQUAL "NintendoSwitch")
-    find_package(SDL2)
+    find_package(SDL3)
     set(ADDITIONAL_LIBRARY_DEPENDENCIES
         -lglad
-        SDL2::SDL2
+        SDL3::SDL3
     )
 elseif(CMAKE_SYSTEM_NAME STREQUAL "CafeOS")
     set(ADDITIONAL_LIBRARY_DEPENDENCIES

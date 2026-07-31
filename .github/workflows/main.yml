@@ -212,7 +212,7 @@ jobs:
       - name: Install dependencies
         run: |
           brew uninstall --ignore-dependencies libpng
-          sudo port install libsdl2 +universal libsdl2_net +universal libpng +universal glew +universal libzip +universal nlohmann-json +universal tinyxml2 +universal libogg +universal libopus +universal opusfile +universal libvorbis +universal mbedtls +universal vulkan-headers +universal vulkan-loader +universal MoltenVK +universal shaderc +universal
+          sudo port install SDL3-devel +universal libpng +universal glew +universal libzip +universal nlohmann-json +universal tinyxml2 +universal libogg +universal libopus +universal opusfile +universal libvorbis +universal mbedtls +universal vulkan-headers +universal vulkan-loader +universal MoltenVK +universal shaderc +universal
           brew install ninja
       - name: Build (Universal)
         run: |
@@ -261,7 +261,7 @@ jobs:
       - name: Update machine
         run: sudo apt update
       - name: Install dependencies
-        run: sudo apt-get install gcc g++ git cmake ninja-build lsb-release libsdl2-dev libpng-dev libsdl2-net-dev libzip-dev zipcmp zipmerge ziptool nlohmann-json3-dev libtinyxml2-dev libspdlog-dev libboost-dev libopengl-dev libogg-dev libvorbis-dev libmbedtls-dev libvulkan-dev libshaderc-dev glslang-dev spirv-tools
+        run: sudo apt-get install gcc g++ git cmake ninja-build lsb-release libpng-dev libzip-dev zipcmp zipmerge ziptool nlohmann-json3-dev libtinyxml2-dev libspdlog-dev libboost-dev libopengl-dev libogg-dev libvorbis-dev libmbedtls-dev libvulkan-dev libshaderc-dev glslang-dev spirv-tools libx11-dev libxext-dev libxrandr-dev libxcursor-dev libxfixes-dev libxi-dev libxss-dev libxtst-dev libxkbcommon-dev
       - name: ccache
         uses: hendrikmuhs/ccache-action@v1.2.14
         with:
@@ -277,20 +277,19 @@ jobs:
             linux-build-${{ github.ref }}
             linux-build-
           path: |
-            SDL2-2.30.3
+            SDL3-3.4.12
             tinyxml2-10.0.0
             libzip-1.10.1
       - name: Install latest SDL
         run: |
           export PATH="/usr/lib/ccache:/usr/local/opt/ccache/libexec:$PATH"
-          if [ ! -d "SDL2-2.30.3" ]; then
-            wget https://www.libsdl.org/release/SDL2-2.30.3.tar.gz
-            tar -xzf SDL2-2.30.3.tar.gz
+          if [ ! -d "SDL3-3.4.12" ]; then
+            wget https://github.com/libsdl-org/SDL/releases/download/release-3.4.12/SDL3-3.4.12.tar.gz
+            tar -xzf SDL3-3.4.12.tar.gz
           fi
-          cd SDL2-2.30.3
-          ./configure --enable-hidapi-libusb
-          make -j 10
-          sudo make install
+          cmake -S SDL3-3.4.12 -B SDL3-3.4.12/build -GNinja -DCMAKE_BUILD_TYPE=Release -DSDL_HIDAPI_LIBUSB=ON
+          cmake --build SDL3-3.4.12/build --parallel 10
+          sudo cmake --install SDL3-3.4.12/build --prefix /usr/local
           sudo cp -av /usr/local/lib/libSDL* /lib/x86_64-linux-gnu/
       - name: Install latest tinyxml2
         run: |
